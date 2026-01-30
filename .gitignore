@@ -1,0 +1,14 @@
+# Segurança: Nunca envie suas senhas e IPs
+.env
+
+# Python: Arquivos temporários e compilação
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Prefect: Pastas de log e configuração local
+.prefect/
