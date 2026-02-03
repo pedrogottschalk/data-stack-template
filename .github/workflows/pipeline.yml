@@ -1,0 +1,27 @@
+name: Pipeline de Produção
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Executa automaticamente a cada hora cheia
+  workflow_dispatch:   # Cria um botão no GitHub para você rodar manualmente quando quiser
+
+jobs:
+  executar-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Instalar bibliotecas necessárias
+        run: |
+          pip install pandas sqlalchemy psycopg2-binary requests prefect
+
+      - name: Rodar Script de Extração
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python flows/extração_api.py
