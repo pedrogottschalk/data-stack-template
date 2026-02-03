@@ -25,27 +25,26 @@ def buscar_precos():
 
 @task
 def salvar_no_dw(df):
-    """
-    Salva o DataFrame no PostgreSQL (Supabase) utilizando a DATABASE_URL.
-    """
-    # 1. Tenta ler a URL dos Secrets do GitHub Actions. 
-    # 2. Se não encontrar, você pode colocar sua URL local para testes.
+    # Puxa a URL do Secret do GitHub
     connection_string = os.getenv('DATABASE_URL')
 
     if not connection_string:
-        raise ValueError("A variável DATABASE_URL não foi encontrada. Verifique os Secrets do GitHub.")
+        raise ValueError("DATABASE_URL não configurada.")
 
-    # Ajuste necessário para garantir compatibilidade com SQLAlchemy 2.0+
+    # Ajuste para garantir IPv4 e compatibilidade com SQLAlchemy
+    # Adicionamos o driver 'postgresql+psycopg2' se não existir
     if connection_string.startswith("postgres://"):
         connection_string = connection_string.replace("postgres://", "postgresql+psycopg2://", 1)
-    elif not connection_string.startswith("postgresql+psycopg2://"):
-        connection_string = connection_string.replace("postgresql://", "postgresql+psycopg2://", 1)
+    
+    # DICA: No Supabase, se o erro de rede persistir, 
+    # use a porta 6543 (Pooler) em vez de 5432
+    if ":5432/" in connection_string:
+        connection_string = connection_string.replace(":5432/", ":6543/")
 
-    engine = create_engine(connection_string)
+    engine = create_engine(connection_string, connect_args={"connect_timeout": 10})
 
-    # Salva os dados na tabela do Supabase
     df.to_sql('stg_precos_crypto', engine, if_exists='append', index=False)
-    print(f"✅ {len(df)} registros enviados para a nuvem com sucesso!")
+    print(f"✅ Sucesso!")
 
 @flow(name="Ingestão de Preços Crypto")
 def pipeline_crypto():
